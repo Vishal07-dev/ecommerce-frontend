@@ -3,8 +3,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, throwError } from 'rxjs';
-import { switchMap, tap, catchError, map } from 'rxjs/operators';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
+import { switchMap, tap, catchError, map, finalize, shareReplay } from 'rxjs/operators';
 import { CartService } from './cartService/cart.service';
 import { WishlistService } from "./wishList'/wishlist.service";
 import { environment } from '../environment/environment';
@@ -20,7 +20,6 @@ interface LoginResponse {
 export class AuthService {
   private apiUrl = environment.apiUrl; // your backend URL
   private tokenKey = 'accessToken';
-  private refreshInProgress = false;
   private loggedInSubject = new BehaviorSubject<boolean>(this.hasValidToken());
   public loggedIn$ = this.loggedInSubject.asObservable(); // It's good practice to expose this
 
@@ -152,38 +151,40 @@ export class AuthService {
   }
 
 
-  refreshAccessToken(): Observable<any> {
-    if (this.refreshInProgress) {
-      
-      return new Observable(observer => {
-        observer.complete();
-      });
-    }
+  /** The one renewal in flight; every request that needs a fresh token waits on it. */
+  private refresh$?: Observable<string | null>;
 
-    this.refreshInProgress = true;
-
-  
-    return this.http.post<{ accessToken: string }>(`${this.apiUrl}/user/refresh-token`, {}, { withCredentials: true })
-      .pipe(
-        tap((res) => {
-          this.refreshInProgress = false; // Reset flag on success
-          if (res.accessToken) {
-            this.setToken(res.accessToken);
-            this.loggedInSubject.next(true);
-            
-          } else {
-            // This case should ideally not happen if the API is consistent
-            this.logout();
-          }
-        }),
-        catchError((err) => {
-                      this.loggedInSubject.next(true);
-
-          this.refreshInProgress = false; // Reset flag on error
-          this.logout(); // If refresh fails, the user must be logged out
-          return throwError(() => err);
-        })
-      );
+  /**
+   * Renew the access token from the refresh cookie. Concurrent callers share
+   * a single request, and every caller always gets an answer: the new token,
+   * or null when the session can't be renewed. (Previously a second caller
+   * got an observable that completed with nothing, which left pages waiting
+   * forever, e.g. the home page stuck on "Loading…".)
+   */
+  refreshAccessToken(): Observable<string | null> {
+    this.refresh$ ??= this.http.post<{ accessToken?: string }>(`${this.apiUrl}/user/refresh-token`, {}, { withCredentials: true }).pipe(
+      map(res => {
+        if (!res?.accessToken) return null;
+        this.setToken(res.accessToken);
+        this.loggedInSubject.next(true);
+        return res.accessToken;
+      }),
+      catchError(() => of(null)),
+      finalize(() => { this.refresh$ = undefined; }),
+      shareReplay(1),
+    );
+    return this.refresh$;
   }
 
+  /**
+   * The session can't be renewed: forget it locally without leaving the page,
+   * so public content keeps loading and the shopper can simply sign in again.
+   */
+  clearSession(): void {
+    localStorage.removeItem(this.tokenKey);
+    this.cartService.resetLocal();
+    this.wishlist.resetLocal();
+    this.userProfile = null;
+    this.loggedInSubject.next(false);
+  }
 }
