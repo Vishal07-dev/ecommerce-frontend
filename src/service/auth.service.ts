@@ -9,6 +9,7 @@ import { CartService } from './cartService/cart.service';
 import { WishlistService } from "./wishList'/wishlist.service";
 import { environment } from '../environment/environment';
 import { jwtDecode } from 'jwt-decode';
+import { ToastService } from '../ui/toast';
 
 interface LoginResponse {
   accessToken: string;
@@ -29,6 +30,7 @@ export class AuthService {
 
   private userProfile: any = null;
   private wishlist = inject(WishlistService);
+  private toast = inject(ToastService);
 
   // No changes needed to login, register, getprofile, etc.
   // ... (keep your existing login, register, etc. methods as they are)
@@ -42,6 +44,7 @@ export class AuthService {
           map(() => {
             this.loggedInSubject.next(true);
             this.userProfile = res;
+            this.toast.success('You’re signed in. Your bag and saved pieces came with you.', { id: 'auth', title: 'Welcome back' });
             const role = this.getUserRole();
             const returnUrl = this.cartService.takeReturnUrl();
             let accountReturn: string | null = null;
@@ -82,6 +85,7 @@ export class AuthService {
       this.loggedInSubject.next(false);
       this.userProfile = null;
       this.router.navigate(['']);
+      this.toast.info('You’re signed out. See you soon.', { id: 'auth', title: 'Signed out' });
     },
     error: (err) => {
       console.error('Logout failed', err);
@@ -93,6 +97,7 @@ export class AuthService {
       this.loggedInSubject.next(false);
       this.userProfile = null;
       this.router.navigate(['']);
+      this.toast.info('You’re signed out. See you soon.', { id: 'auth', title: 'Signed out' });
     }
   });
 }

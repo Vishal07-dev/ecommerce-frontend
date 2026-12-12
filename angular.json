@@ -31,8 +31,6 @@
               "@fontsource-variable/geist-mono/index.css",
               "@fontsource-variable/bodoni-moda/opsz.css",
               "@fontsource-variable/bodoni-moda/opsz-italic.css",
-              "node_modules/@ngxpert/hot-toast/src/styles/styles.css",
-              "node_modules/ngx-toastr/toastr.css",
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
               "src/styles.css",
               "src/admin/studio.css"
@@ -100,7 +98,6 @@
               }
             ],
             "styles": [
-              "@ngxpert/hot-toast/styles.css",
               "src/styles.css"
             ],
             "scripts": []

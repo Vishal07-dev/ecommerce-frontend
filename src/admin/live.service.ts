@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { HotToastService } from '@ngxpert/hot-toast';
+import { ToastService } from '../ui/toast';
 import { AdminNotification, AdminService } from './admin.service';
 
 const SEEN_KEY = 'kora.admin.seen';
@@ -14,7 +14,7 @@ const POLL_MS = 30_000;
 @Injectable({ providedIn: 'root' })
 export class AdminLiveService {
   private admin = inject(AdminService);
-  private toast = inject(HotToastService);
+  private toast = inject(ToastService);
 
   readonly items = signal<AdminNotification[]>([]);
   readonly lastSync = signal<Date | null>(null);
@@ -59,7 +59,7 @@ export class AdminLiveService {
         // Toast orders that arrived since the last poll (not on first load).
         if (!first) {
           res.items.filter(n => n.kind === 'order' && !this.known.has(n.id))
-            .forEach(n => this.toast.success(`${n.title} from ${n.detail}`, { duration: 6000 }));
+            .forEach(n => this.toast.success(`${n.title} from ${n.detail}`, { id: `order-${n.id}`, title: 'New order', duration: 8000, action: { label: 'View', link: '/admin/orders' } }));
         }
         res.items.forEach(n => this.known.add(n.id));
         this.items.set(res.items);
