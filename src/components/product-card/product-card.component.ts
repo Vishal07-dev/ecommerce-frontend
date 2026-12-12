@@ -41,7 +41,7 @@ export class ProductCardComponent {
     this.wishlist.toggle(p).subscribe(saved => {
       const failed = this.wishlist.error();
       if (failed) { this.toast.error(failed, { id: `save-${p._id}` }); return; }
-      if (saved) this.toast.success(p.name, { id: `save-${p._id}`, title: 'Saved', image, action: { label: 'View saved pieces', link: '/wish' } });
+      if (saved) this.toast.success(p.name, { id: `save-${p._id}`, title: 'Saved', image, action: { label: 'View', link: '/wish' } });
       else this.toast.info(p.name, { id: `save-${p._id}`, title: 'Removed from saved', image, action: { label: 'Undo', run: () => this.wishlist.add(p).subscribe() } });
     });
   }

@@ -4,8 +4,8 @@ import { Toast, ToastService } from './toast';
 import { thumb, cld } from './image';
 
 /**
- * The toast stack. An ink slip, like the label sewn into a garment: a mono
- * label, the message, an optional photo and one action, with a hairline that
+ * The toast stack: small raised cards in the bottom-right corner with a
+ * photo or mark, a label and the message, one action and a hairline that
  * runs down the time left. Hovering, focusing or leaving the tab pauses it.
  *
  * Screen readers: confirmations are announced politely, errors at once.
@@ -18,23 +18,23 @@ import { thumb, cld } from './image';
         <div class="toast" [class.is-leaving]="t.leaving" [attr.data-kind]="t.kind"
              [attr.role]="t.kind === 'error' ? 'alert' : null" aria-atomic="true">
           @if (t.image) {
-            <img class="toast-img" [src]="photo(t.image)" alt="" width="44" height="55" />
+            <img class="toast-img" [src]="photo(t.image)" alt="" width="40" height="50" />
           } @else {
-            <span class="toast-mark" aria-hidden="true">
+            <span class="toast-media" aria-hidden="true">
               @switch (t.kind) {
-                @case ('success') { <svg viewBox="0 0 16 16" width="16" height="16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> }
-                @case ('error') { <svg viewBox="0 0 16 16" width="16" height="16"><path d="M8 4.5v4.5M8 11.5v.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> }
-                @default { <svg viewBox="0 0 16 16" width="16" height="16"><path d="M8 7.5v4M8 4.5v.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> }
+                @case ('success') { <svg viewBox="0 0 20 20" width="18" height="18"><path d="M5 10.5l3.25 3.25L15 7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg> }
+                @case ('error') { <svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6.5v4.25M10 13.5v.01" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg> }
+                @default { <svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9.25v4.25M10 6.5v.01" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg> }
               }
             </span>
           }
           <div class="toast-body">
             <p class="toast-title type-label">{{ t.title }}</p>
             <p class="toast-msg">{{ t.message }}</p>
-            @if (t.action) {
-              <button type="button" class="toast-action" (click)="act(t)">{{ t.action.label }}</button>
-            }
           </div>
+          @if (t.action) {
+            <button type="button" class="toast-action" (click)="act(t)">{{ t.action.label }}</button>
+          }
           <button type="button" class="toast-close" (click)="toasts.dismiss(t.id)" aria-label="Dismiss notification">
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
           </button>

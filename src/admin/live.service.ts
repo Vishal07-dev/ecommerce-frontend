@@ -59,7 +59,7 @@ export class AdminLiveService {
         // Toast orders that arrived since the last poll (not on first load).
         if (!first) {
           res.items.filter(n => n.kind === 'order' && !this.known.has(n.id))
-            .forEach(n => this.toast.success(`${n.title} from ${n.detail}`, { id: `order-${n.id}`, title: 'New order', duration: 8000, action: { label: 'View orders', link: '/admin/orders' } }));
+            .forEach(n => this.toast.success(`${n.title} from ${n.detail}`, { id: `order-${n.id}`, title: 'New order', duration: 8000, action: { label: 'View', link: '/admin/orders' } }));
         }
         res.items.forEach(n => this.known.add(n.id));
         this.items.set(res.items);
