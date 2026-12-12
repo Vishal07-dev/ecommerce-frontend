@@ -68,9 +68,12 @@ export class ContactComponent {
         // The form is replaced by a confirmation; move focus to it.
         setTimeout(() => this.sentHeading()?.nativeElement.focus());
       },
-      error: () => {
+      error: (err) => {
         this.busy.set(false);
-        this.error.set('Your message didn’t send. Check your connection and try again. What you wrote is still here.');
+        const reason = err?.status === 400 || err?.status === 429 ? err.error?.message : null;
+        this.error.set(reason
+          ? `${reason} What you wrote is still here.`
+          : 'Your message didn’t send. Check your connection and try again. What you wrote is still here.');
       },
     });
   }
