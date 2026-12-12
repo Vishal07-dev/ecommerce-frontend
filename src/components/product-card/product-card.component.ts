@@ -5,6 +5,7 @@ import { CartService } from '../../service/cartService/cart.service';
 import { InrPipe } from '../../ui/price.pipe';
 import { HandoffService } from '../../ui/handoff';
 import { WishlistService } from "../../service/wishList'/wishlist.service";
+import { ToastService } from '../../ui/toast';
 import { Product, primaryImage, productLink, secondaryImage, sizesOf } from '../../ui/models';
 
 /**
@@ -32,7 +33,18 @@ export class ProductCardComponent {
   private wishlist = inject(WishlistService);
   readonly saved = computed(() => this.wishlist.items().some(p => p._id === this.product()._id));
 
-  toggleSave(): void { this.wishlist.toggle(this.product()).subscribe(); }
+  private toast = inject(ToastService);
+
+  toggleSave(): void {
+    const p = this.product();
+    const image = primaryImage(p)?.url;
+    this.wishlist.toggle(p).subscribe(saved => {
+      const failed = this.wishlist.error();
+      if (failed) { this.toast.error(failed, { id: `save-${p._id}` }); return; }
+      if (saved) this.toast.success(p.name, { id: `save-${p._id}`, title: 'Saved', image, action: { label: 'View saved pieces', link: '/wish' } });
+      else this.toast.info(p.name, { id: `save-${p._id}`, title: 'Removed from saved', image, action: { label: 'Undo', run: () => this.wishlist.add(p).subscribe() } });
+    });
+  }
   private host = inject(ElementRef<HTMLElement>);
 
   readonly first = computed(() => primaryImage(this.product()));

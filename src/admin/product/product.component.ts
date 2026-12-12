@@ -2,7 +2,7 @@ import { Component, ElementRef, computed, effect, inject, signal, untracked, vie
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { HotToastService } from '@ngxpert/hot-toast';
+import { ToastService } from '../../ui/toast';
 import { AdminProductRow, AdminService, PLACEMENT_LABEL, Placement, ProductList, adminError } from '../admin.service';
 import { AdminLiveService } from '../live.service';
 import { formatValue } from '../charts';
@@ -119,7 +119,7 @@ const PLACEMENT_HELP: Record<Placement, string> = {
 export class ProductComponent {
   private admin = inject(AdminService);
   private live = inject(AdminLiveService);
-  private toast = inject(HotToastService);
+  private toast = inject(ToastService);
   private router = inject(Router);
   private confirmDialog = viewChild.required<ElementRef<HTMLDialogElement>>('confirm');
   private params = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });

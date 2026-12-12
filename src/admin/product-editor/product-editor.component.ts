@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { HotToastService } from '@ngxpert/hot-toast';
+import { ToastService } from '../../ui/toast';
 import { AdminService, Meta, PLACEMENT_LABEL, Placement, ProductDraft, ProductImage, adminError } from '../admin.service';
 import { formatValue } from '../charts';
 
@@ -40,7 +40,7 @@ function emptyDraft(): ProductDraft {
 })
 export class ProductEditorComponent {
   private admin = inject(AdminService);
-  private toast = inject(HotToastService);
+  private toast = inject(ToastService);
   private router = inject(Router);
   private title = inject(Title);
 

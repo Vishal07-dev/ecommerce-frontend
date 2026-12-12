@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { HotToastService } from '@ngxpert/hot-toast';
+import { ToastService } from '../../ui/toast';
 import { AdminOrder, AdminService, ORDER_STATUSES, OrderPage, OrderStatus, STATUS_LABEL, adminError } from '../admin.service';
 import { AdminLiveService } from '../live.service';
 import { formatValue } from '../charts';
@@ -114,7 +114,7 @@ import { formatValue } from '../charts';
 export class OrderComponent {
   private admin = inject(AdminService);
   private live = inject(AdminLiveService);
-  private toast = inject(HotToastService);
+  private toast = inject(ToastService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 

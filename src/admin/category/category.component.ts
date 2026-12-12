@@ -2,7 +2,7 @@ import { Component, ElementRef, computed, inject, signal, viewChild } from '@ang
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { HotToastService } from '@ngxpert/hot-toast';
+import { ToastService } from '../../ui/toast';
 import { environment } from '../../environment/environment';
 import { AdminService, adminError } from '../admin.service';
 import { closeDialog, openDialog } from '../../ui/dialog';
@@ -106,7 +106,7 @@ interface Category { _id: string; name: string; description: string; status: 'Ac
 export class CategoryComponent {
   private http = inject(HttpClient);
   private admin = inject(AdminService);
-  private toast = inject(HotToastService);
+  private toast = inject(ToastService);
   private api = `${environment.apiUrl}/category`;
   private editor = viewChild.required<ElementRef<HTMLDialogElement>>('editor');
   private confirm = viewChild.required<ElementRef<HTMLDialogElement>>('confirm');

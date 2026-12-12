@@ -4,6 +4,8 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { CommonModule } from '@angular/common';  // For *ngIf and *ngFor
 import { Router } from '@angular/router';
 import { environment } from '../../environment/environment';
+import { ToastService } from '../../ui/toast';
+import { inject } from '@angular/core';
 
 @Component({
   selector: 'app-register',
@@ -13,6 +15,7 @@ import { environment } from '../../environment/environment';
 })
 export class RegisterComponent {
 productForm: FormGroup
+private toast = inject(ToastService);
  constructor(private fb: FormBuilder, private http: HttpClient  ,private router: Router) {
     this.productForm = this.fb.group({
       name: ['', Validators.required],
@@ -33,14 +36,14 @@ onSubmit() {
       this.http.post(`${environment.apiUrl}/user/create`, productData)
 .subscribe({
         next: () => {
-          alert('user created successfully!');
+          this.toast.success('The account is ready.', { title: 'Account created' });
           this.productForm.reset();
           this.router.navigate(['/admin']); // redirect to admin
 
         },
         error: (err) => {
           console.error('Error creating user:', err);
-          alert('Failed to create user. Check console.');
+          this.toast.error(err?.error?.message || 'We couldn’t create that account. Check the details and try again.');
         },
       });
     }

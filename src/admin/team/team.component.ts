@@ -1,7 +1,7 @@
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Title } from '@angular/platform-browser';
-import { HotToastService } from '@ngxpert/hot-toast';
+import { ToastService } from '../../ui/toast';
 import { Observable, Subject, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AdminService, ROLE_HELP, ROLE_LABEL, Team, TeamInvite, TeamMember, TeamRole, adminError } from '../admin.service';
@@ -25,7 +25,7 @@ const ACTION_TEXT: Record<string, string> = {
 })
 export class TeamComponent {
   private admin = inject(AdminService);
-  private toast = inject(HotToastService);
+  private toast = inject(ToastService);
   private addDialog = viewChild.required<ElementRef<HTMLDialogElement>>('addDialog');
   private inviteDialog = viewChild.required<ElementRef<HTMLDialogElement>>('inviteDialog');
   private confirmDialog = viewChild.required<ElementRef<HTMLDialogElement>>('confirmDialog');
